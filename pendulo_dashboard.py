@@ -78,7 +78,7 @@ def base_layout(**kw):
         paper_bgcolor = "rgba(0,0,0,0)",
         plot_bgcolor  = "rgba(0,0,0,0)",
         font          = dict(family=MONO, size=11.5, color=C["text"]),
-        margin        = dict(t=72, b=68, l=72, r=36),
+        margin        = dict(t=72, b=68, l=82, r=36),
         height        = 520,
         legend        = dict(
             x=0.01, xanchor="left",
@@ -90,18 +90,19 @@ def base_layout(**kw):
             tracegroupgap=4,
         ),
         xaxis = dict(showgrid=True, gridcolor=C["grid"], zeroline=False,
-                     linecolor="#CBD5E1", linewidth=1),
+                     linecolor="#CBD5E1", linewidth=1, automargin=False),
         yaxis = dict(showgrid=True, gridcolor=C["grid"], zeroline=False,
-                     linecolor="#CBD5E1", linewidth=1),
+                     linecolor="#CBD5E1", linewidth=1, automargin=False),
     )
     d.update(kw)
     return d
 
 
-def scatter_exp(x, y, custom, hover_tmpl, err_y=None, name="Pontos experimentais"):
+def scatter_exp(x, y, custom, hover_tmpl, err_y=None, name="Pontos experimentais",
+                mode="markers"):
     """Marcadores experimentais com estilo uniforme."""
     trace = go.Scatter(
-        x=x, y=y, mode="markers", name=name,
+        x=x, y=y, mode=mode, name=name,
         marker=dict(color=C["coral"], size=11,
                     line=dict(color="white", width=2)),
         customdata=custom,
@@ -148,6 +149,7 @@ fig1 = go.Figure([
     ),
     scatter_exp(
         x=L.tolist(), y=T.tolist(),
+        mode="lines+markers",
         custom=list(zip(
             T_L_str,
             [f"{e:.4f}" for e in T_err_L],
@@ -186,6 +188,7 @@ fig2 = go.Figure([
     ref_line(x_ext, G_REF, f"g ref (SP) = {G_REF:.3f} m/s²"),
     scatter_exp(
         x=L.tolist(), y=g_exp.tolist(),
+        mode="lines+markers",
         name="g por ponto",
         custom=list(zip(
             [f"{t:.3f}" for t in T],
@@ -242,9 +245,9 @@ fig3.update_layout(**base_layout(
 ))
 
 # ── HTML ──────────────────────────────────────────────────────────────────────
-html1 = fig1.to_html(full_html=False, include_plotlyjs=False, div_id="c1")
-html2 = fig2.to_html(full_html=False, include_plotlyjs=False, div_id="c2")
-html3 = fig3.to_html(full_html=False, include_plotlyjs=False, div_id="c3")
+html1 = fig1.to_html(full_html=False, include_plotlyjs=False, div_id="plot1")
+html2 = fig2.to_html(full_html=False, include_plotlyjs=False, div_id="plot2")
+html3 = fig3.to_html(full_html=False, include_plotlyjs=False, div_id="plot3")
 
 # Cards de estatísticas
 g_medio_dev = abs(g_medio - G_REF) / G_REF * 100
@@ -480,7 +483,7 @@ function show(id, btn) {{
   wrap.classList.add('active');
   btn.classList.add('active');
   const plot = wrap.querySelector('.plotly-graph-div');
-  if (plot) Plotly.relayout(plot, {{autosize: true}});
+  if (plot) Plotly.Plots.resize(plot);
 }}
 </script>
 </body>
